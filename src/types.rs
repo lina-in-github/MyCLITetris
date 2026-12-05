@@ -1,7 +1,9 @@
-use std::{ops::{Add, Index, IndexMut, Sub}, slice::SliceIndex};
+use std::{ops::{Add, Index, IndexMut, Sub}};
 
 pub const SIZE_X:usize=10;
-pub const SIZE_Y:usize=10;
+pub const SIZE_Y:usize=20;
+pub const BIAS_UI:usize=2;
+pub const ROW_RENDER:usize=3;
 //pub const FAIL_LINE:usize=9;
 #[derive(Copy, Clone, PartialEq, Eq,Debug)]
 pub struct Point<T> where T:Copy+PartialEq+PartialOrd+Add<Output=T>+Sub<Output=T>{

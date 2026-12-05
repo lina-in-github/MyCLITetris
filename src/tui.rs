@@ -1,10 +1,10 @@
 
 
-use std::{cmp::max, io::{Error, Write, stdout}, ops::IndexMut};
+use std::{io::{Write, stdout}};
 
-use crossterm::{ExecutableCommand, cursor::{MoveDown, MoveTo, RestorePosition, SavePosition}, event::{self, Event, KeyCode}};
+use crossterm::{ExecutableCommand, cursor::{MoveTo}, event::{self, Event, KeyCode}};
 
-use crate::{logic::{GameStatus, InputEvent::{self, H, HF, LM, N, RM, TL, TR}}, tui::GameObject::Fall, types::{Grid, SIZE_X, SIZE_Y}};
+use crate::{logic::{GameStatus, InputEvent::{self, H, HF, LM, N, RM, TL, TR}}, tui::GameObject::Fall, types::{BIAS_UI, Grid, ROW_RENDER, SIZE_X}};
 
 pub fn read_input()->InputEvent{
     if let Some(Event::Key(k)) = event::read().ok(){
@@ -80,7 +80,7 @@ fn grd_render(gs:&GameStatus)->Grid<GameObject>{
 }
 fn i_render(gs:&GameStatus)->Option<()>{
     let mut stdout=stdout();
-    stdout.execute(MoveTo(0,0)).ok()?;
+    stdout.execute(MoveTo(0,ROW_RENDER as u16)).ok()?;
     let v=grd_render(gs);
     for i in &v{
         print!("|");
@@ -99,6 +99,41 @@ fn i_render(gs:&GameStatus)->Option<()>{
 
     Some(())
 }
-pub fn render(gs:&GameStatus){
+fn ui_render(gs:&GameStatus)->Option<()>{
+    let mut stdout=stdout();
+    stdout.execute(MoveTo((2*SIZE_X+2*BIAS_UI) as u16,(ROW_RENDER) as u16)).ok()?;
+    print!("\x1b[35mNextBlock:\x1b[0m");
+    for i in 0..4{
+        stdout.execute(MoveTo((2*SIZE_X+2*BIAS_UI) as u16,(i+ROW_RENDER+1) as u16)).ok()?;
+        print!("|\x1b[35m");
+        for j in 0..4{
+            gs.falling_cache.get(i).and_then(|n| n.get(j)).and_then(|p|{
+                match *p{
+                    true=>{print!("# ");Some(())},
+                    false=>None 
+                }
+            }).or_else(||{print!("  ");None});
+
+            
+        }
+        print!("\x1b[0m|")
+    }
+
+
+
+    Some(())
+}
+pub fn render(gs:&GameStatus)->Option<()>{
+    let mut stdout=stdout();
+    stdout.execute(MoveTo(0,0)).ok();
+    let score=gs.score;
+    let drop=if gs.hard_drop{"\x1b[31m[HardDrop]\x1b[0m"} else{""};
+    let dl=gs.del_line;
+    let delline=if dl>0{format!("\x1b[33m[DelLine:{dl}]\x1b[0m")}else{String::from("")};
+    print!("\r\n[Tetris Game]\x1b[33mScore:{score}\x1b[0m\r\n                       \r\n");
+    stdout.execute(MoveTo(0,2)).ok();
+    print!("{drop}{delline}");
     i_render(gs);
+    ui_render(gs);
+    Some(())
 }
