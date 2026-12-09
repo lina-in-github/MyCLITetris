@@ -1,0 +1,1 @@
+/home/lopp/Projects/tetris/target/debug/tetris: /home/lopp/Projects/tetris/src/logic.rs /home/lopp/Projects/tetris/src/main.rs /home/lopp/Projects/tetris/src/tools.rs /home/lopp/Projects/tetris/src/tui.rs /home/lopp/Projects/tetris/src/types.rs
