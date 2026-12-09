@@ -1,37 +1,41 @@
-
-
-
 use crate::types::{Grid, IntPoint};
 
 pub fn gen_block() -> Grid<bool> {
-    let v=[
+    let v = [
         vec!["####"],
-        vec![" # ","###"],
-        vec!["#  ","###"],
-        vec!["## "," ##"],
-        vec!["##","##"],
+        vec![" # ", "###"],
+        vec!["#  ", "###"],
+        vec!["## ", " ##"],
+        vec!["##", "##"],
     ];
-    let gv:Vec<Grid<bool>>=v.iter().map(|x|x.iter().map(|y|{
-        y.as_bytes().iter().map(|c|{
-            match c{
-                b'#'=>true,
-                b' '=>false,
-                _=>panic!("error")
-            }
-        }).collect()
-    }).collect()
-).collect();
-    let mut raw_block=gv[rand::random_range(0..gv.len())].clone();
-    for _ in 0..rand::random_range(0..4){
-        raw_block=r_rotate(&raw_block);
+    let gv: Vec<Grid<bool>> = v
+        .iter()
+        .map(|x| {
+            x.iter()
+                .map(|y| {
+                    y.as_bytes()
+                        .iter()
+                        .map(|c| match c {
+                            b'#' => true,
+                            b' ' => false,
+                            _ => panic!("error"),
+                        })
+                        .collect()
+                })
+                .collect()
+        })
+        .collect();
+    let mut raw_block = gv[rand::random_range(0..gv.len())].clone();
+    for _ in 0..rand::random_range(0..4) {
+        raw_block = r_rotate(&raw_block);
     }
-    if rand::random_bool(0.5){
-        raw_block=flip(&raw_block);
+    if rand::random_bool(0.5) {
+        raw_block = flip(&raw_block);
     }
     raw_block
 }
-pub fn flip(g: &Grid<bool>)->Grid<bool>{
-     let mut p: Grid<bool> = vec![vec![false; g.len()]; g[0].len()];
+pub fn flip(g: &Grid<bool>) -> Grid<bool> {
+    let mut p: Grid<bool> = vec![vec![false; g.len()]; g[0].len()];
     for i in 0..g.len() {
         for j in 0..g[0].len() {
             p[j][i] = g[i][j];
@@ -65,22 +69,22 @@ fn i_crashed(g: &Grid<bool>, mp: &Grid<bool>, bias: IntPoint) -> bool {
             if g[i][j] {
                 let iy = usize::try_from(bias.y).ok();
                 let ix = usize::try_from(bias.x).ok();
-                match (ix,iy){
-                    (Some(x), Some(y))=>{
-                        if let Some(&v)=mp.get(i + y).and_then(|n|n.get(j + x)) {
+                match (ix, iy) {
+                    (Some(x), Some(y)) => {
+                        if let Some(&v) = mp.get(i + y).and_then(|n| n.get(j + x)) {
                             if v {
                                 return true;
                             }
-                        }else{
+                        } else {
                             return true;
                         }
                     }
-                    (None,Some(_))=>{return true;}
-                    (_,_)=>{
+                    (None, Some(_)) => {
+                        return true;
                     }
-
+                    (_, _) => {}
                 }
-            }   
+            }
         }
     }
     false
