@@ -62,10 +62,12 @@ fn main()->Result<(),io::Error>{
         sleep(time::Duration::from_millis(50));
     }
     disable_input();
+    stdout.execute(Clear(ClearType::All))?;
     if gs.failed{
-        stdout.execute(Clear(ClearType::All))?;
-        println!("failed!");
+        let score=gs.score;
+        print!("\r\nfailed!\x1b[33mScore:{score}\r\n");
     }
     stdout.flush()?;
+    print!("\r\n");
     Ok(())
 }
